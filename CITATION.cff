@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this research draft if you use the construction or software."
+title: "Fixed-weight cyclic Gray codes for local rank modulation"
+type: software
+authors:
+  - name: "dIHlHIb"
+version: "0.3.0"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - Gray codes
+  - local rank modulation
+  - flash memory
+  - token digraphs

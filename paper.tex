@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdfauthor={dIHlHIb},pdftitle={Fixed-weight cyclic Gray codes for local rank modulation}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.3em}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}\LARGE\bfseries Fixed-weight cyclic Gray codes\\for local rank modulation\end{center}
+\begin{center}dIHlHIb     /     December 2026\end{center}
+\subsection*{Abstract}
+For every fixed weight $w \geq  4$ and every sufficiently large length $n$, we construct a cycle through all but $O_w(n^{w-1})$ binary words of length $n$ and weight $w$. Every step, including the closing step, changes one circular occurrence of $10$ to $01$. The cycle contains entire rotation classes. Its relative loss is $O_w(1/n)$, with no coprimality restriction on the length. We give a row representation supporting rank and unrank in logarithmic time after preprocessing for fixed weight with sparse inputs and outputs. The existence theorem, with much smaller constants, is verified in Lean 4 by a second and shorter construction, described in Section 10. The indexing result and a sharper count by circular gaps are proved on paper.
+
+\section*{1\quad The question}
+En Gad, Langberg, Schwartz and Bruck [1] use circular binary words. At fixed weight a push that changes the word replaces 10 by 01, including across the seam. A cyclic code lists distinct words and requires this directed step also from last to first. Efficiency divides the size by the full binomial layer [1, Definitions 1--3]. The rate in bits per cell tends to zero at fixed weight.
+
+At weight two [1] bounds cyclic efficiency by three quarters plus a vanishing term. Horovitz and Etzion [2] report a size bound of $2n$. At weight three [1] achieves efficiency tending to one along an infinite family. Its high-rate construction uses growing weight. Section VI of [1, p. 11] points out the lack of a general construction at higher fixed weights. Our range includes four. We give an asymptotic guarantee for all large lengths. Exact optimality, raised in [2], remains outside our result.
+
+Equivalently, this is a long cycle in the $w$-token digraph of a directed $n$-cycle. For fixed $w$ at least four and large $n$, the general lower bound on circumference [3, Theorem 6.2] guarantees a cycle of length at least $n(n-w)$.
+
+\subsection*{Theorem 1}
+Write $N(n,w)$ for the number of $w$-subsets of $n$ positions. For each integer $w \geq  4$ there are explicit integers $C$ and $n_0$, depending only on $w$, such that for every integer $n \geq  n_0$ there is a cyclic $(1,2,n;w)$ local rank modulation Gray code of size
+
+\[ N(n,w) - C n^{w-1} \leq  |G| \leq  N(n,w). \]
+Every coordinate is the source of exactly $|G|/n$ moves. The construction is deterministic once choices among finite alternatives are fixed. Section 6 specifies the constants of the first proof. Section 10 gives a second proof with $C = 10 w$ and $n_0 = 10 w^2 + 14 w$. That proof is checked in Lean, and it implies the theorem with the constants of Section 6 as well.
+
+\subsection*{Idea of the construction}
+Rotation lifting already features in [1]. Here a cut at a strict minimum gives all the relevant orbits a common upper bound on one coordinate. We use that coordinate as height. A periodic tiling fills the interior with paths that run up and down, then a strip of bounded height joins whole rows. Finally we tune the rotation by shortening individual descents. All bounds on widths and heights of auxiliary regions may depend on the fixed weight.
+
+\section*{2\quad Representatives and directed steps}
+Use positions modulo $n$, increasing in the direction of a move. Write $r=w-2$. List the tokens in order with integer lifts $p_i$ satisfying $p_{i+w}=p_i+n$. The scores $w p_i-i n$ are periodic. A different starting index changes them by a common constant up to reindexing. The same is true under translation. When there is a unique minimum in a period, choose that token as anchor. Translate it to zero. The remaining positions form a point $v=(y_1,\ldots ,y_r,x)$ in the chamber
+
+\[ 0 < y_1 < \ldots  < y_r < x < n,\qquad w y_i > i n,\qquad w x > (w-1)n. \]
+Conversely every such integer point has the unique minimum at zero. Its orbit has size $n$ since a stabilizing rotation must fix the anchor. Different chamber points give disjoint orbits.
+
+Use positive coordinate steps and one diagonal step subtracting one in every coordinate. When both ends lie in the chamber, the step is legal. A positive step advances the corresponding nonanchor token. For the diagonal, advance the anchor and recenter. The new first gap is positive, so the original destination was free. These assertions also hold after translating the physical word across the indexing seam.
+
+\subsection*{Lifting rule}
+A closed directed walk of length $P$ uses $s=P/w$ diagonals, since each of the $w-1$ coordinates must also increase $s$ times. Its physical anchor advances by $s$. For a simple cycle with $s \equiv  1$ modulo $n$, repeat it $n$ times without resetting the anchor. The resulting $nP$ words are distinct, by the orbit property. The next step after the last word closes the cycle. Translation of entire rounds gives the asserted equal number of moves per coordinate.
+
+\section*{3\quad A tiling of the transverse coordinates}
+Use bases $b$ in the integer $r$-dimensional lattice with coordinate sum divisible by $w$. Write $e_i$ for a transverse unit vector and $u_*$ for the all-ones vector. Assign to $b$ the following $w$ transverse sites
+
+\[ F(b)=b,\qquad R_i(b)=b+e_1+\ldots +e_i\qquad (1 \leq  i \leq  r),\qquad R_{r+1}(b)=b+u_*+e_1. \]
+They partition the transverse lattice. The sum modulo $w$ determines the label, from $0$ to $r+1$, and subtracting the indicated offset determines the base. At a fixed height the $R$ sites are a directed path in index order. A diagonal from the last returns to $R_1$ one level below. A diagonal from $R_r$ goes to $F$ one level below. These are the two exits we need.
+
+For example, when $w=4$ the four transverse offsets are $(0,0)$, $(1,0)$, $(1,1)$ and $(2,1)$. Starting at the second site and taking two positive transverse steps reaches the fourth. A diagonal then brings us to the second at the next lower height. Taking the diagonal one step earlier reaches the first site, where the walk can start rising.
+
+\section*{4\quad How to traverse a row}
+A row has a key $q=(p,u)$, where $p$ is an integer and $u$ is a tuple of $r-2$ integers, possibly empty. Write $S=wp-\sum  u_i$ and $b_t=(S-t,t,u)$. All bases occur uniquely this way. In one row take consecutive integers $A \leq  t \leq  Z$ and abbreviate $R_i(b_t)$ to $R_i(t)$, and likewise for $F$. Two identities give the row connections
+
+\[ F(t)+e_2=R_1(t+1),\qquad R_1(t+1)+e_1=R_2(t). \]
+Fix a common height $H$. Choose a bottom $L_t \leq  H-1$ for each base. Starting at $R_1(t)$ at height $H$, traverse all the $R$ sites in order at each level down through $L_t+1$, using diagonals between levels. At the last level stop at $R_r$ instead and go diagonally to $F(t)$ at $L_t$. Rise straight up to $H$. Thus the path includes every site of this base at every height from $L_t+2$ through $H$. Increasing $L_t$ by one when allowed deletes one diagonal from the count and reduces the length by $w$. The two endpoints are unchanged.
+
+Use the first identity to concatenate these paths in increasing $t$. This leaves $R_1(A)$ as entrance and $F(Z)$ as exit at height $H$. We move the entrance near the exit so that connections between rows will be short.
+
+\subsection*{Moving the entrance above the row}
+Choose $A \leq  D \leq  Z$. The new entrance is $R_1(D)$ at height $h_{\mathrm{in}} \geq  H+3$. Follow full return paths at base $D$ down to $R_1(D)$ at $H+1$. For $t=D,D-1,\ldots ,A+1$ perform the following operations.
+
+\noindent\textbullet\quad From $R_1(t)$ at $H+1$, use the second identity and continue through $R_{r+1}(t-1)$ at the same height.
+
+\noindent\textbullet\quad If $t-1>A$, rise one level there, then go diagonally to $R_1(t-1)$ at $H+1$. Otherwise go diagonally at once to $R_1(A)$ at $H$.
+
+For $D=A$ simply complete the full return at $H+1$ and descend. At the other end extend $F(Z)$ vertically to $h_{\mathrm{out}} \geq  H+3$.
+
+The path is simple. Below and at $H$ this follows by the tiling. Above $H$ the horizontal return uses bases strictly below $D$ for positions of index at least two, with only the last index repeated one level higher at intermediate bases. The incoming column uses base $D$, and the outgoing one uses only label $F$. Different rows use disjoint bases. Section 6 ensures chamber membership throughout.
+
+\subsection*{Example at weight four}
+With $n=64$, $H=54$, $b_{33}=(19,33)$, $D=34$ and $Z=35$, the new entrance descends to $(19,34,55)$. The return then visits $(20,34,55)$ and $(21,34,55)$, followed by the diagonal to $(20,33,54)$. This is $R_1(33)$ at the start of the main traversal. At its first top crossing, $(19,33,54)$ advances to $(19,34,54)$, one level below the site used on the way back.
+
+\section*{5\quad Joining separated columns}
+All transverse distances in what follows use the maximum norm. Each row has two centers, the bases $b_Z$ and $b_D$. Suppose all centers, even within a row, have pairwise distance at least $16$. The high parts of the two columns lie within distance two of their respective centers. Prescribe a cyclic order of the rows. Suppose every exit center $a$ is within distance $B-16$ of the next entrance center $b$, for an integer $B \geq  16$.
+
+\subsection*{Routing lemma}
+One can join all the exits to the prescribed entrances with simple, mutually disjoint directed paths. The internal vertices of each join stay within distance $B$ of its exit center, at heights from $H+4$ through $H+3g+2$, where $g=(2B+1)^r$. They avoid the row paths. The lemma chooses the column heights as well as the joins. We first work on the full lattice.
+
+Color each join by the tuple of residues of $a$ modulo $2B+1$, numbered $0$ through $g-1$. With color number $j$, take $h=H+3+3j$ for the outgoing height and the corresponding incoming height of the next row. The connection starts at $(a,h)$, rises to $(a,h+1)$, travels to
+
+\[ (b+u_*+e_1,h+1), \]
+and goes diagonally to $(b+e_1,h)$. It remains to make the middle journey. The two levels $h+1,h+2$ are above its own columns. Levels for different colors do not intersect. For equal colors the transverse boxes of radius $B$ are disjoint.
+
+\subsection*{The middle journey}
+First take an ordinary undirected unit grid path between the two transverse endpoints in their coordinate box, changing coordinates in order. For every other center exclude its box of radius four. The endpoints are outside these boxes. If the path enters one, replace the portion from the last radius-five point before its first entry through the first radius-five point after its last visit by a path on the radius-five shell.
+
+Such a shell is grid connected for $r \geq  2$. Freeze one extreme coordinate, move the others to their positive extremes, then change the frozen coordinate while keeping another extreme. This connects each point to the same corner. The shells avoid every other excluded box by separation. Each box met still contains a point of the original path because earlier detours avoid it. Thus every detour stays within ten of some original point, so the bound does not accumulate.
+
+Realize each positive grid step at $h+1$. For a negative step in coordinate $i$, rise once, take a diagonal, then increase all transverse coordinates except $i$ once each. Intermediate points stay at distance at most one from the original grid point. Thus they avoid all other columns and stay within $B$ of $a$. Erase loops between repeated vertices. This proves the lemma.
+
+For clarity, the initial box reaches at most $B-14$ from the exit. The shell and simulation add at most ten and one, respectively. Distance at least five from other centers before simulation leaves at least four afterwards, beyond the column radius of two.
+
+\section*{6\quad Selecting the rows}
+Here are generous integer constants to remove any dependence on limiting geometry. Set
+
+\[ c=16^{r-1},\qquad W=64wc,\qquad B=W+32w+16,\qquad g=(2B+1)^r, \]
+\[ J=3g+4,\qquad H=n-J,\qquad m=4(B+J+W+w+10),\qquad M=m+4w+5, \]
+\[ C=w(M+1),\qquad n_0=2^{w+1} w! C. \]
+Assume $n \geq  n_0$. Put $l_i=\lfloor i n/w\rfloor +1$ for $1 \leq  i \leq  w-1$. A base has margin $k$ if
+
+\[ b_i \geq  l_i+k,\qquad b_{i+1}-b_i \geq  k,\qquad b_r \leq  n-k \]
+for every applicable index. A key is eligible at margin $k$ if some base on it has that margin. At a fixed key these bases form an integer interval, since each inequality is linear in $t$.
+
+\subsection*{Ordering the keys}
+Use all keys eligible at margin $m+4w$ and, if needed, extra keys eligible at $m$. To see they can be joined, connect two high-margin witnesses by a straight segment in the base coordinates. Subdivide into equal steps of maximum norm at most one. Round down coordinates two through $r$, and round the coordinate sum down to a multiple of $w$, determining coordinate one. The first coordinate error has magnitude less than $2w$. The other errors are less than one, so the rounded bases retain margin $m$. The endpoints are unchanged. Consecutive keys differ by at most one in maximum norm, since the sum changes by at most $r<w$ before rounding.
+
+Thus one connected component of the finite graph on margin-$m$ keys with unit maximum-norm adjacency contains all high-margin keys. Use that component. Nonemptiness also follows from the count in Section 7, which only needs the base inequalities. Order a rooted spanning tree by listing even-depth vertices on first arrival and odd-depth vertices on final departure. Consecutive listed vertices, including wraparound, are at tree distance at most three.
+
+Indeed, upon entering an even vertex with children, descend to its first child. If that child is a leaf list it at departure, otherwise list its first child on arrival. If the even vertex is a leaf one lists its parent or the next sibling. After an odd departure one can go up to an even parent and down at most two edges, or go up again to an odd grandparent and visit it or its next child. The last entry for a nonsingleton tree is a child of the root. A singleton can use itself as successor.
+
+At weight four the constants give $C=3{,}452{,}647{,}080$ and a sufficient length of 2,651,632,957,440. At weight five the sufficient length is 2,039,747,382,260,000,640,000. These are bounds for the proof, with no claim of practical feasibility at those lengths.
+
+\subsection*{Choosing the two centers}
+At each selected key take the entire margin-$m$ interval $[A,T]$. Its upper end is
+
+\[ T=\min (S-l_1-m, U-m), \]
+where $U$ is the first coordinate of $u$ if present, and $n$ otherwise. Indeed, only the lower bound on $b_1$ and the upper bound on $b_2$ limit $t$ from above. All other restrictions on $t$ are lower bounds. For keys at distance $d$, the changes of both $S$ and $T$ have magnitude at most $2wd$.
+
+Number key residue tuples modulo $16$ from zero to $c-1$, and let $j$ be this number. Extend the interval to
+
+\[ D=T+64wj,\qquad Z=D+16. \]
+Every included base retains margin at least $m-W$. In the same row the centers have distance $16$. If centers from distinct keys were closer than $16$, their keys would be closer than $16$, since $p$ is the sum divided by $w$ and the remaining key entries are coordinates. The residue numbers would then differ. The second coordinates of the centers would differ by at least $64w-30w-16 \geq  16$, a contradiction.
+
+For successive keys the distance is at most three, so $S$ and $T$ change by at most $6w$ each. The offsets added to $T$ belong to $[0,W]$. Hence the exit and next entrance centers differ by at most $12w+W \leq  B-16$ in any coordinate. The routing lemma applies.
+
+\subsection*{Staying in the chamber}
+Take $L_t=\max (l_{w-1},(b_t)_r+1)$ initially. Even after increasing it by one we have $L_t \leq  H-1$, since $m-W \geq  J+4$ and $n/w \geq  J+4$. All transverse offsets within a tile lie between zero and two, and the last coordinate offset is at most one because $r \geq  2$. Consequently the bottom $F$ site and all higher sites in the tile are strictly ordered and meet the lower bounds. The $R$ sites begin one level above the bottom.
+
+Every internal join lies within $B$ of its exit base. Its transverse coordinates therefore exceed their score thresholds, are strictly increasing and end below $H$, by $m-W > 2B+J+2$. Its height lies above the last score threshold and below $n$ by the definition of $J$. This verifies every move in the chamber, including those used in the routing lemma. Traversing the ordered rows and joins now gives a single simple directed cycle.
+
+\subsection*{Finite choices}
+The selection can be implemented by enumerating integer bases in the box from zero through $n$ in each coordinate, grouping eligible keys and testing the stronger margin. The segment argument certifies connectivity without any need for real arithmetic in an implementation. In the routing lemma one may search the bounded two-level box after reserving the row paths. The lemma proves that such a search can always reach its target with these constants.
+
+Search the two levels inside each prescribed box by breadth-first search, breaking ties lexicographically. Use lexicographic choices for the root, tree, residue numbering and child order.
+
+\section*{7\quad Counting the loss and choosing the rotation}
+Call a word exceptional if some ordered pair of tokens has a forward distance in one of the integer intervals below.
+
+\begin{center}$[1,M]$    or    $[\lfloor i n/w\rfloor ,\lfloor i n/w\rfloor +M]$    for some    $1 \leq  i < w.$\end{center}
+There are at most $C$ distances to consider. For each distance there are $n$ choices of the first token and at most $n^{w-2}$ ways to complete the word. Hence at most $C n^{w-1}$ words are exceptional.
+
+A tie of scores would give an exact distance $i n/w$. Thus every nonexceptional word has a chamber representative. Each of its coordinates is at least $l_i+M$ for its index, and all circular gaps exceed $M$. Subtracting the unique tile offset from $y$ changes each entry by at most two. Its base has margin at least $m+4w$, so its key and base are included. Its height $x$ satisfies
+
+\[ \max (l_{w-1}, b_r+1)+3 \leq  x \leq  H. \]
+The lower bound follows from the score bound and the gap after $y_r$, the upper from the gap back to the anchor. This places the point in the fully traversed part of the tile, even after one bottom increase. In particular the argument up to the high-margin base does not require that any row has already been selected.
+
+For $n \geq  n_0$ we have
+
+\[ N(n,w) \geq  (n/2)^w / w! \geq  2 C n^{w-1}. \]
+There are therefore at least $C n^{w-1}$ nonexceptional words. A base accounts for at most $w n^2$ words by its $w$ labels, the height and the rotation. We have at least $n$ bases, since $w \geq  4$ and $C \geq  w$. This also establishes the promised nonemptiness.
+
+Let $s$ count the diagonals of the cycle before adjustment. Let $d$ be the least nonnegative residue of $s-1$ modulo $n$. Raise the bottoms of $d$ distinct bases by one each. At most $n-1$ are needed. The resulting cycle has diagonal count congruent to one modulo $n$. No joins change, and the preceding coverage proof still applies. The lifting rule now gives Theorem 1. Division of the loss bound by the first lower bound on $N(n,w)$ gives relative loss at most $2^w w! C / n$.
+
+\subsection*{Why the tuning matters}
+The quotient construction alone would not control the number of physical cycles. For example, a shift divisible by a prime dividing $n$ would visit only some rotations in each orbit. The adjustable bottoms give a complete interval of $n$ consecutive shift choices without sacrificing any of the guaranteed words. This is why the theorem covers composite lengths as well as prime lengths.
+
+The initial shift is positive. Writing $s-1$ as a multiple of $n$ plus $d$ shows directly that the new shift $s-d$ is positive and congruent to one. The lifting step is the full-period necklace method of [1, Lemma 12]. Equal source counts also follow from conservation at each cell on any cycle.
+
+\section*{8\quad Indexing the code}
+For fixed $w$ the cycle has an index using $O_w(n^{w-3})$ words of $O_w(\log  n)$ bits, allowing rank and unrank in $O_w(\log  n)$ word operations after preprocessing. Arithmetic on a bounded number of such words counts as one operation. This bound concerns a representation of the constructed code, independent of how the rows were found.
+
+There are $r-1=w-3$ bounded key coordinates of size $O(n)$, so we can store the rows in traversal order, with starting ranks and a second index sorted by key. Perform the bottom adjustments on an initial segment in traversal order of bases. Within a row the bottom is the maximum of a constant and an affine function of $t$, plus an indicator of a prefix. The last transverse coordinate is either $t$ or fixed. Thus bottom heights are piecewise affine with a bounded number of pieces.
+
+\subsection*{Finding a point from a rank}
+Count vertices starting at zero in one representative circuit. Each base in the main traversal contributes $w(H-L_t)$ vertices, counting from $R_1(t)$ at $H$ through $F(t)$ at $H$. The portion above the row is a sequence of constant-size groups in descending $t$, with bounded endpoint exceptions. Column extensions and joins have bounded length for fixed $w$. Distinct join vertices lie in bounded boxes. Store them explicitly.
+
+Consequently any prefix of the base lengths is evaluated by arithmetic progression sums. Binary search on row starts and then base prefixes, followed by division within a base, gives the chamber point $v_i$ at any circuit index $i$. No search over all preceding tokens is required. If $f(v)$ is the sum of all coordinates, the anchor shift up to that point is
+
+\[ s_i=(i+f(v_0)-f(v_i))/w. \]
+Indeed each step increases the sum by one except that a diagonal incurs an additional subtraction of $w$. At global index $jP+i$, translate the chamber word by $j+s_i$ modulo $n$, since each whole circuit shifts by one modulo $n$.
+
+\subsection*{Finding the rank of a word}
+Recover the anchor and chamber point. A site in a main traversal or upper return determines its tile by the transverse residue, hence the key and $t$. Within that row, height and label locate its possible offsets by the formulas in Section 4. In the upper return each group starts with label one at $t$ and uses higher labels at $t-1$. Store bounded exceptions and joins in a dictionary sorted by chamber point. Check candidate offsets by evaluation, rejecting a nonmember. With physical anchor $a$ the round number is $a-s_i$ modulo $n$. These operations use the same space and time bounds.
+
+Here input and output words are sorted lists of the occupied positions. Reading or writing a dense binary array would incur a separate cost. Reject a tie for the minimum before looking up a rank. The operation count assumes constant-time integer arithmetic including division on the stated word size. Earlier work [4] gives ranking and unranking procedures at weights two and three.
+
+\section*{9\quad Finite examples and checks}
+The large constants guarantee room for every routing choice. Smaller examples can use the row formulas directly and test feasibility. The supplied generator takes a finite list of rows with chosen endpoints and heights. For each join it uses breadth-first search on just the two permitted levels, avoiding sites already allocated and the terminals of later joins. Such a search can fail on arbitrary input. Its success on the examples is checked directly. It may shorten a single descent by several levels when space allows.
+
+\begin{center}\begin{tabular}{rrrrrr}\toprule
+Length & Weight & Rows & Circuit & Words & Moves/cell \\
+\midrule
+64 & 4 & 13 & 2820 & 180480 & 2820 \\
+70 & 5 & 7 & 1055 & 73850 & 1055 \\
+90 & 6 & 2 & 546 & 49140 & 546 \\
+\bottomrule
+\end{tabular}\end{center}
+The reference generator stores the representative circuit explicitly. A second implementation uses the row index of Section 8 with saved joins. Greedy shortening subtracts the smaller of the requested removal and the total available slack in a base prefix. This still permits arithmetic prefix sums.
+
+The tests compare both generators and recover each rank. The independent cycle check reads only physical words as sets of positions and checks weight, uniqueness, every directed update including closure, and the move count at every position. The asymptotic estimate follows from Sections 2 through 7, and independently from Section 10.
+
+\section*{10\quad A shorter construction, verified in Lean}
+This section proves Theorem 1 again with $C = 10 w$ and $n_0 = 10 w^2 + 14 w$. It uses no rows, no upper returns and no routing. The idea is that the order in which the descending columns are visited may change from level to level. A suitable order lets two neighbouring tiles be joined by two steps inside their own columns. As before $r = w-2$. Coordinates are now numbered from $0$ to $r-1$, and $e_j$ and $u_*$ denote the unit vectors and the all-ones vector.
+
+\subsection*{Another anchor}
+Take as anchor the token whose distance $z$ from the token behind it is strictly smaller than all other circular gaps. Relative to the anchor the tokens are at $0 < y_0 < \ldots  < y_{r-1} < n-z$. All of $y_0$, the differences $y_{i+1} - y_i$ and $n-z-y_{r-1}$ exceed $z$. A word has at most one such anchor, so the anchor modulo $n$ and the point $(y,z)$ are determined by the word. We call $z$ the depth. The steps raise one $y_i$ by one, or lower $z$ by one, or advance the anchor, which lowers all $y_i$ by one and raises $z$ by one. Each is one push if both ends have the stated form.
+
+\subsection*{Tiles}
+A tile is an integer vector $b$ whose sum is divisible by $w$. At depth $z$ put the coordinates in cyclic order starting from $q(z)$, where $q(3j+3) = j$ for $0 \leq  j < r$ and $q(z) = 1$ otherwise. Label $l$ of the tile, for $0 \leq  l \leq  r$, is the site $b$ plus the first $l$ unit vectors in this order. Label $r+1$ is the site $b - e_0$. The sums of the $w$ sites have distinct residues modulo $w$. Hence at every depth the tiles partition the lattice, whatever the order.
+
+Give the tile a bottom $Z$. Its loop runs through labels $0, \ldots , r$ at depth $1$, goes by an anchor step to label $0$ at depth $2$, and so on. At depth $Z$ it stops at label $r-1$. All coordinates but $0$ have then been advanced, so an anchor step leads to label $r+1$ at depth $Z+1$. From there it goes straight up to depth $1$, and raising $y_0$ closes the loop.
+
+\subsection*{The exchange}
+Let $v_j = u_* + e_0 + e_j$ for $0 \leq  j < r$. The matrix with these columns is the identity plus the rank-one matrix $(u_*+e_0)u_*^T$. Its determinant is $1+u_*^T(u_*+e_0)=w$. Since each column sum is $w$, this gives a basis of the index-$w$ lattice of tiles. Let $b = a + v_j$. Two new steps are possible.
+
+\noindent\textbullet\quad Label $r$ of $a$ is $a + u_* = b - e_0 - e_j$. Raising $y_j$ leads to label $r+1$ of $b$. Use this at depth $3j+1$.
+
+\noindent\textbullet\quad An anchor step from label $r+1$ of $b$ leads to $b - e_0 - u_* = a + e_j$. At depth $3j+3$ this is label $1$ of $a$. Use this from depth $3j+2$.
+
+If the two tiles currently belong to different cycles, these two steps replace the step of $b$ from depth $3j+2$ to $3j+1$ and the part of $a$ strictly between label $r$ at depth $3j+1$ and label $1$ at depth $3j+3$. The two cycles become one, and $w$ sites of $a$ are dropped. They are the $r+1$ descending sites at depth $3j+2$ and label zero at depth $3j+3$. Exchanges for different $j$ use different depths, and in one direction a tile is the lower partner once and the upper partner once, in different columns. So any finite nonempty set of tiles connected by steps $\pm v_j$ is joined into one cycle by the exchanges of a spanning tree, if all bottoms are at least $3r+2$.
+
+\subsection*{The tiles are connected}
+Say that $b$ has margin $m$ if $b_0 \geq  m$, $b_{i+1} - b_i \geq  m$ for all $i$, and $b_{r-1} + 2m \leq  n+3$. A step $\pm v_j$ lowers the margin by at most three. We claim that all tiles of margin $m+6$ are connected through tiles of margin $m$.
+
+Let $b$ and $c$ have margin $m'$ and equal sums, $b \neq  c$. Take the least $i$ with $b_i > c_i$ and the greatest $j$ with $b_j < c_j$. Then $b + e_j - e_i = b + v_j - v_i$ again has margin $m'$ and is nearer to $c$. The tile in between has margin $m'-3$. So $b$ and $c$ are connected through margin $m'-3$. Next let $t$ have the least sum among the tiles of margin $m+6$, and let $b$ be another one. If the sums are equal, the previous claim connects them. Otherwise $b$ has larger sum. The vector $b$ can be lowered by $w$ units one at a time without losing margin $m+6$, always at the least $i$ with $b_i > (i+1)(m+6)$. The result $c$ has the same sum as $b - v_0$, which has margin $m+3$. So $c$ and $b - v_0$ are connected through margin $m$, and $c$ is connected to $t$ by induction on the sum.
+
+Apply this with $m = 3w$. Grow a tree from $t$ inside the tiles of margin $3w$ until it contains every tile connected to $t$. It contains all tiles of margin $3w+6$. For $n \geq  n_0$ there are at least $n$ of them. To see this let $0 \leq  u < 2w$ and $0 \leq  2wv+u < n$. Take first entry $3w+6+wu$, second gap $3w+6+wv$, all other gaps $3w+6$, and add to the last entry the unique residue in $[0,w-1]$ that makes the sum divisible by $w$. For $a=3w+6$, the last entry plus $2a$ is at most
+\[
+   wa+wu+wv+w \le wa+2w^2+n/2+w \le n.
+\]
+Here $2wv<n$ and the final inequality uses the stated threshold. The first entry determines $u$. Subtracting $a$ from the second gap and dividing by $w$ with rounding down recovers $v$, even when the second entry received the correction. The $n$ choices indexed by $2wv+u$ therefore give distinct tiles.
+
+\subsection*{Bottoms, tuning and lifting}
+Let $Z(b)$ be the largest integer such that $b$ has margin $Z(b)+3$. Then $Z(b)\ge 3r+3$, so $q(Z(b))=1$ even if the bottom is raised by one level. This explains the last descending step in the loop. All sites have the required unique least gap. Indeed, writing $Z$ for the chosen bottom, the first entry and the internal gaps are at least $Z+2$ after the offsets. On the descent $y_{r-1}\le b_{r-1}+1$ and $z\le Z$. On the ascent $y_{r-1}=b_{r-1}$ and $z\le Z+1$. In both cases $b_{r-1}+2Z\le n-3$ gives $y_{r-1}+2z<n$. Raising the bottom of one tile by one level, that is, taking $Z(b)-1$, removes $w$ sites from the cycle. The cycle has $ws$ sites, where $s$ is its number of anchor steps, because these lower the sum of the relative positions $0,y_0,\ldots,y_{r-1},n-z$ by $w-1$ and the others raise it by one. Raise the bottoms of $d$ tiles, where $d < n$ is the residue of $s-1$ modulo $n$. Then the number of anchor steps is $1$ modulo $n$, and $n$ rounds give a cyclic code as in Section 2. It contains each word of the cycle in all $n$ rotations. Equal source counts follow from conservation at each cell.
+
+\subsection*{The missed words}
+Let $z$ be the least gap of a word. Suppose that $z > 3w$ and that every other gap is at least $z+7$. The word is then a site at depth $z$ of a unique tile, which has margin $z+5$, since the offsets lie between $-1$ and $1$ and the offset of the last coordinate is not negative. This margin is at least $3w+6$, so the tile is in the tree. Its bottom is still at least $z+1$ after tuning, and the dropped sites have depth at most $3r$. So the word is in the code.
+
+For any word outside this guarantee select a least gap, breaking ties arbitrarily, and use the following token as anchor. Either $z\le 3w$, or one of the $w-1$ other gaps differs from $z$ by one of the numbers $0, \ldots , 6$. In each of these $3w + 7(w-1)$ cases the word is determined by the position of the anchor and $r$ further numbers below $n$. When $z$ is specified, store the $r$ middle positions $y_i$. The same data work for a specified difference $c$ if the other gap lies between two of $0,y_0,\ldots,y_{r-1}$, since subtracting $c$ from that gap gives $z$. For the remaining gap, store $z$ in place of $y_{r-1}$ and recover $y_{r-1}=n-2z-c$. Therefore at most $(10w-7) n^{w-1}$ words are missed. Since $n^w \leq  2^w w! \, N(n,w)$, the relative loss is at most $10 w 2^w w! / n$.
+
+\subsection*{A positive bound at every construction length (paper only)}
+The preceding coverage argument gives a useful bound even when the loss estimate exceeds the layer size. Set $a=3w+1$ and $R=n-wa-7(w-1)$. At $n\ge 10w^2+14w$ we have $R\ge0$. Count only words with a least gap $z\ge a$ and all other gaps at least $z+7$. Choose the anchor in $n$ ways. Write $z=a+k$ and distribute $R-wk$ units among the other $w-1$ gaps in order, above their minimum $z+7$. The anchor is unique, so these words are counted exactly once. Thus
+\[
+ |G|\ \ge\ n\sum_{k=0}^{\lfloor R/w\rfloor}
+       \binom{R-wk+w-2}{w-2}
+ \ \ge\ \frac{n}{w}\binom{R+w-1}{w-1}.
+\]
+Indeed, group the integers $R,R-1,\ldots,0$ in consecutive blocks of at most $w$ terms. The binomial $\binom{j+w-2}{w-2}$ is largest at the first $j$ of each block. Its sum over all $j$ counts weak compositions of $R$ into $w$ parts, by fixing the last part to be $R-j$.
+
+Divide by $N(n,w)=(n/w)\binom{n-1}{w-1}$. The last ratio is the probability that a uniform $(w-1)$-subset of $n-1$ positions avoids $n-w-R=3w^2+7(w-1)$ specified positions. A union bound gives relative loss at most
+\[
+   \frac{(w-1)(3w^2+7(w-1))}{n-1}.
+\]
+For $w=4$ and $n=216$ the sum itself counts 130,980 rotation classes, guaranteeing at least 28,291,680 of the 88,201,170 words. The program \texttt{shorter.py} checks this count against one circuit. Its example actually has 325,732 distinct full-period classes, giving a lift of 70,358,112 words. This refinement uses the geometry of the construction. It is not a consequence of the numerical inequality in the Lean theorem alone.
+
+\subsection*{The formal statement}
+The directory \texttt{lean} contains the proof for Lean 4.19.0 without any other library. Words are lists of $n$ bits, a push replaces $10$ by $01$ at cells $j$ and $j+1$ modulo $n$, and $N(n,w)$ is defined by Pascal's rule and proved to count the words. Theorem \texttt{Flash.main} states for all $w \geq  4$ and $n \geq  10w^2 + 14w$ that there is a list of distinct words of length $n$ and weight $w$, each obtained from the one before by a push and the first from the last, with size between $N(n,w) - 10 w n^{w-1}$ and $N(n,w)$, with each cell the source of exactly $|G|/n$ pushes, and closed under rotation. Theorem \texttt{Flash.paper\_constants} is the same with $C$ and $n_0$ of Section 6. The formal proof is by the construction of this section. The proof in Sections 3 through 7, the indexing in Section 8 and the programs are not formalized. For every admissible length, nonemptiness and balance imply $|G|\ge n$. At weight four the construction threshold is 216. The loss estimate alone becomes positive at 966, since $N(n,4)/n^3=n(1-1/n)(1-2/n)(1-3/n)/24$ increases for $n\ge4$ and crosses 40 between 965 and 966. At 966 it gives at least 427,455 words and at 10,000 more than nine tenths of the layer. The latter two guarantees are checked in \texttt{Examples.lean}.
+
+\subsection*{Limits}
+This result concerns efficiency at each fixed weight. It gives no exact maximum, no useful guarantee for weights that grow quickly with the length and no optimized threshold for a chosen efficiency. It treats legal state transitions in the local rank model. It does not analyze analog charge levels, retention errors or controller cost. The example index uses exact integers within the safe range of its number representation. The space bound in Section 8 is a separate algorithmic observation.
+
+\subsection*{References}\raggedright
+[1] E. En Gad, M. Langberg, M. Schwartz and J. Bruck. Constant-Weight Gray Codes for Local Rank Modulation. IEEE Trans. Inform. Theory 57 (2011), 7431-7442. DOI 10.1109/TIT.2011.2162570. Numbering here follows the Caltech manuscript, \url{https://www.paradise.caltech.edu/papers/etr105.pdf}.
+
+[2] M. Horovitz and T. Etzion. Local Rank Modulation for Flash Memories II. arXiv:1404.5021 (2014), Sections IV-V. Position reversal interchanges the move conventions.
+
+[3] C. G. Fernandes et al. A study on token digraphs. arXiv:2410.20189, Section 6.
+
+[4] T. N. Thao, T. T. T. Huong and V. K. Vu. Ranking and Un-ranking Calculations for Constant-Weight Gray code on Local Rank Modulation. ACOMPA 2024, 86-93. \url{https://ieeexplore.ieee.org/document/10818367/}.
+
+\subsection*{Disclosure}
+AI systems wrote the proofs, programs and text. Independent AI reviews re-derived the arguments, checked the examples and compared the formal statements with the claims. No human expert or journal has reviewed this work. Formal verification covers the stated Lean theorems. The sharper gap count, Sections 3 through 9, the programs and priority are outside its scope.
+
+\end{document}
